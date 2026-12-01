@@ -38,9 +38,10 @@ export function Chapter02MobileApp() {
   const mobileCapabilities = [
     { name: "Digital Room Key Access", desc: "Tap smartphone at room door via NFC / secure digital key" },
     { name: "Contactless Pre-Check-in", desc: "Scan passport or NIN prior to arrival under NDPR compliance" },
-    { name: "Persistent Guest Messaging", desc: "Always-on direct chat thread with front desk and executive butler" },
+    { name: "Persistent Frontdesk Messaging", desc: "Always-on direct chat thread with front desk and executive butler" },
+    { name: "Closed-Loop Ecosystem Wallet (Mobile-Only)", desc: "Capped-balance wallet for rental payments and gradual room savings — spendable only within Joclarif, no withdrawals" },
+    { name: "In-Stay Basket & Live Feedback", desc: "Curate dining/service orders in a live basket and rate stay touchpoints in real time" },
     { name: "Real-time Push Notifications", desc: "Room readiness alerts, banquet schedules, and transit reminders" },
-    { name: "In-Room Dining & Services", desc: "Order meals, extra linens, or late checkouts directly from bed" },
     { name: "Personalized AI Concierge", desc: "Continuous 24/7 assistance in Hausa, French, and English" },
   ];
 

@@ -18,11 +18,13 @@ import {
   Sliders,
   CheckCircle2,
   Lock,
+  Wallet,
 } from "lucide-react";
 
 export function InteractiveRoiCalculatorSection() {
   const [activeScenarioId, setActiveScenarioId] = useState<string>("expected");
   const [includeCompanion, setIncludeCompanion] = useState<boolean>(false);
+  const [includeWallet, setIncludeWallet] = useState<boolean>(true);
 
   // Initial Investment input - explicitly empty by default!
   const [initialInvestmentInput, setInitialInvestmentInput] = useState<string>("");
@@ -101,6 +103,17 @@ export function InteractiveRoiCalculatorSection() {
     baseScenario.profitPerCorporateBooking
   );
 
+  // Mobile-Only Closed-Loop Wallet
+  const [walletActiveUsers, setWalletActiveUsers] = useState<number>(
+    baseScenario.walletActiveUsers
+  );
+  const [walletAvgMonthlyDeposit, setWalletAvgMonthlyDeposit] = useState<number>(
+    baseScenario.walletAvgMonthlyDeposit
+  );
+  const [walletContributionMarginPct, setWalletContributionMarginPct] = useState<number>(
+    baseScenario.walletContributionMarginPct
+  );
+
   // Operational Cash Savings
   const [monthlyOvertimeReduction, setMonthlyOvertimeReduction] = useState<number>(
     baseScenario.monthlyOvertimeReduction
@@ -166,6 +179,9 @@ export function InteractiveRoiCalculatorSection() {
     setMonthlyPartnerReferrals(sc.monthlyPartnerReferrals);
     setMonthlyCorporateBookings(sc.monthlyCorporateBookings);
     setProfitPerCorporateBooking(sc.profitPerCorporateBooking);
+    setWalletActiveUsers(sc.walletActiveUsers);
+    setWalletAvgMonthlyDeposit(sc.walletAvgMonthlyDeposit);
+    setWalletContributionMarginPct(sc.walletContributionMarginPct);
     setMonthlyOvertimeReduction(sc.monthlyOvertimeReduction);
     setMonthlyTempLabourReduction(sc.monthlyTempLabourReduction);
     setMonthlyInventoryLossReduction(sc.monthlyInventoryLossReduction);
@@ -221,13 +237,21 @@ export function InteractiveRoiCalculatorSection() {
     const monthlyCorporateContribution =
       monthlyCorporateBookings * profitPerCorporateBooking;
 
+    const monthlyWalletFloat = includeWallet
+      ? walletActiveUsers * walletAvgMonthlyDeposit
+      : 0;
+    const monthlyWalletContribution = includeWallet
+      ? monthlyWalletFloat * (walletContributionMarginPct / 100)
+      : 0;
+
     const totalMonthlyRevenue =
       monthlyAvoidedOtaCommission +
       monthlyEventProfit +
       monthlyCarHireContribution +
       monthlyCompanionContribution +
       monthlyAdvertisingContribution +
-      monthlyCorporateContribution;
+      monthlyCorporateContribution +
+      monthlyWalletContribution;
 
     const totalAnnualRevenue = totalMonthlyRevenue * 12;
 
@@ -284,6 +308,8 @@ export function InteractiveRoiCalculatorSection() {
       monthlyCompanionContribution,
       monthlyAdvertisingContribution,
       monthlyCorporateContribution,
+      monthlyWalletFloat,
+      monthlyWalletContribution,
       totalMonthlyRevenue,
       totalAnnualRevenue,
       totalMonthlyCashSavings,
@@ -322,6 +348,10 @@ export function InteractiveRoiCalculatorSection() {
     monthlyPartnerReferrals,
     monthlyCorporateBookings,
     profitPerCorporateBooking,
+    includeWallet,
+    walletActiveUsers,
+    walletAvgMonthlyDeposit,
+    walletContributionMarginPct,
     monthlyOvertimeReduction,
     monthlyTempLabourReduction,
     monthlyInventoryLossReduction,
@@ -391,31 +421,61 @@ export function InteractiveRoiCalculatorSection() {
             </div>
           </div>
 
-          {/* Optional Companion Governance Toggle (DEFAULT OFF) */}
-          <div className="p-4 rounded-xl bg-shadow-darkest border border-champagne-200/15 flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-amber-glow" />
-                <span className="text-xs font-mono uppercase tracking-wider text-champagne-200 font-medium">
-                  Model Private Companion Marketplace
-                </span>
+          {/* Optional Toggles */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            {/* Mobile-Only Closed-Loop Wallet Toggle */}
+            <div className="p-4 rounded-xl bg-shadow-darkest border border-amber-glow/30 flex items-center justify-between gap-4">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-1.5">
+                  <Wallet className="w-3.5 h-3.5 text-amber-glow" />
+                  <span className="text-xs font-mono uppercase tracking-wider text-champagne-200 font-medium">
+                    Mobile Closed-Loop Wallet
+                  </span>
+                </div>
+                <p className="text-[10px] text-ivory-warm/50 font-light max-w-xs">
+                  Rentals &amp; gradual room savings (no withdrawals).
+                </p>
               </div>
-              <p className="text-[10px] text-ivory-warm/50 font-light max-w-xs">
-                Excluded from default base ROI until legal and management approval.
-              </p>
-            </div>
-            <button
-              onClick={() => setIncludeCompanion(!includeCompanion)}
-              className={`w-12 h-6 rounded-full transition-colors relative p-0.5 ${
-                includeCompanion ? "bg-amber-glow" : "bg-champagne-200/20"
-              }`}
-            >
-              <div
-                className={`w-5 h-5 rounded-full bg-shadow-darkest transition-transform ${
-                  includeCompanion ? "translate-x-6" : "translate-x-0"
+              <button
+                onClick={() => setIncludeWallet(!includeWallet)}
+                className={`w-12 h-6 rounded-full transition-colors relative p-0.5 shrink-0 ${
+                  includeWallet ? "bg-amber-glow" : "bg-champagne-200/20"
                 }`}
-              />
-            </button>
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-shadow-darkest transition-transform ${
+                    includeWallet ? "translate-x-6" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Optional Companion Governance Toggle (DEFAULT OFF) */}
+            <div className="p-4 rounded-xl bg-shadow-darkest border border-champagne-200/15 flex items-center justify-between gap-4">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-amber-glow" />
+                  <span className="text-xs font-mono uppercase tracking-wider text-champagne-200 font-medium">
+                    Private Companion Model
+                  </span>
+                </div>
+                <p className="text-[10px] text-ivory-warm/50 font-light max-w-xs">
+                  Excluded from default base ROI until legal approval.
+                </p>
+              </div>
+              <button
+                onClick={() => setIncludeCompanion(!includeCompanion)}
+                className={`w-12 h-6 rounded-full transition-colors relative p-0.5 shrink-0 ${
+                  includeCompanion ? "bg-amber-glow" : "bg-champagne-200/20"
+                }`}
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-shadow-darkest transition-transform ${
+                    includeCompanion ? "translate-x-6" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -519,6 +579,65 @@ export function InteractiveRoiCalculatorSection() {
                 </div>
               </div>
             </div>
+
+            {/* 2B. Mobile-Only Closed-Loop Ecosystem Wallet */}
+            {includeWallet && (
+              <div className="p-6 rounded-2xl bg-gradient-to-r from-[#1c1108] to-[#120b05] border border-amber-glow/30 space-y-4 animate-fadeIn">
+                <div className="flex items-center justify-between pb-2 border-b border-champagne-200/10">
+                  <span className="text-xs font-mono uppercase tracking-wider text-amber-glow font-semibold">
+                    02B &bull; Closed-Loop Mobile Wallet (Rentals &amp; Room Savings)
+                  </span>
+                  <span className="text-[10px] font-mono text-emerald-400">
+                    100% Locked-In Spend
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  <div>
+                    <label className="text-ivory-warm/70 block mb-1">
+                      Active Wallet Users (Rentals / Savers)
+                    </label>
+                    <input
+                      type="number"
+                      value={walletActiveUsers}
+                      onChange={(e) => setWalletActiveUsers(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-lg bg-shadow-main border border-champagne-200/20 text-champagne-100 font-mono text-xs focus:border-amber-glow outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-ivory-warm/70 block mb-1">
+                      Avg Monthly Deposit / User (₦)
+                    </label>
+                    <input
+                      type="number"
+                      value={walletAvgMonthlyDeposit}
+                      onChange={(e) => setWalletAvgMonthlyDeposit(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-lg bg-shadow-main border border-champagne-200/20 text-champagne-100 font-mono text-xs focus:border-amber-glow outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-ivory-warm/70 block mb-1">
+                      Incremental Net Margin (%)
+                    </label>
+                    <input
+                      type="number"
+                      value={walletContributionMarginPct}
+                      onChange={(e) => setWalletContributionMarginPct(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-lg bg-shadow-main border border-champagne-200/20 text-champagne-100 font-mono text-xs focus:border-amber-glow outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-shadow-darkest/80 border border-champagne-200/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+                  <span className="text-ivory-warm/70 font-light">
+                    Upfront Monthly Locked-In Cash Float (Zero Withdrawals):
+                  </span>
+                  <span className="font-mono text-amber-glow font-semibold">
+                    {formatNaira(calculations.monthlyWalletFloat)} / mo
+                  </span>
+                </div>
+              </div>
+            )}
 
             {/* 3. Companion Inputs (Shown if toggled) */}
             {includeCompanion && (
@@ -746,6 +865,14 @@ export function InteractiveRoiCalculatorSection() {
                     +{formatNaira(calculations.totalMonthlyRevenue)}
                   </span>
                 </div>
+                {includeWallet && (
+                  <div className="flex justify-between text-amber-glow/90 pl-2 border-l border-amber-glow/40">
+                    <span>&bull; Mobile Wallet Float ({formatNaira(calculations.monthlyWalletFloat)} locked):</span>
+                    <span className="font-mono">
+                      +{formatNaira(calculations.monthlyWalletContribution)}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between text-emerald-400">
                   <span>Gross Monthly Verifiable Cash Savings:</span>
                   <span className="font-mono">

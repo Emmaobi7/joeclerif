@@ -30,6 +30,11 @@ import {
   Search,
   ExternalLink,
   ChevronDown,
+  ShoppingBag,
+  Star,
+  Wallet,
+  Plus,
+  Minus,
 } from "lucide-react";
 import { Badge } from "../ui/Badge";
 import { IMAGES } from "@/data/mockData";
@@ -42,6 +47,8 @@ export type AppScreenKey =
   | "checkin"
   | "reservations"
   | "services"
+  | "basket"
+  | "wallet"
   | "notifications";
 
 interface Smartphone3DShowcaseProps {
@@ -58,6 +65,46 @@ export function Smartphone3DShowcase({
   const [isHovered, setIsHovered] = useState(false);
   const [isAutoRotating, setIsAutoRotating] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Interactive state for Basket & Feedback screen
+  const [basketItems, setBasketItems] = useState([
+    { id: "suya", name: "Peppered Suya Platter", price: 14500, qty: 1 },
+    { id: "zobo", name: "Chilled Hibiscus Zobo Carafe", price: 6500, qty: 2 },
+    { id: "laundry", name: "Express Garment Press", price: 8000, qty: 1 },
+  ]);
+  const [basketConfirmed, setBasketConfirmed] = useState(false);
+  const [feedbackRating, setFeedbackRating] = useState(5);
+  const [feedbackSent, setFeedbackSent] = useState(false);
+
+  // Interactive state for Mobile-Only Closed-Loop Ecosystem Wallet
+  const WALLET_MAX_CAP = 500000;
+  const [walletBalance, setWalletBalance] = useState(185000);
+  const [walletNote, setWalletNote] = useState<string | null>(null);
+
+  const handleTopUpWallet = (amount: number) => {
+    if (walletBalance >= WALLET_MAX_CAP) {
+      setWalletNote("Maximum wallet cap (₦500,000) reached.");
+      return;
+    }
+    const next = Math.min(WALLET_MAX_CAP, walletBalance + amount);
+    setWalletBalance(next);
+    setWalletNote(
+      next === WALLET_MAX_CAP
+        ? "Added funds — ₦500,000 cap reached."
+        : `Added ₦${amount.toLocaleString("en-NG")} toward your Joclarif balance.`
+    );
+  };
+
+  const updateBasketQty = (id: string, delta: number) => {
+    setBasketConfirmed(false);
+    setBasketItems((prev) =>
+      prev
+        .map((item) => (item.id === id ? { ...item, qty: Math.max(0, item.qty + delta) } : item))
+        .filter((item) => item.qty > 0)
+    );
+  };
+
+  const basketTotal = basketItems.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   // Sync internal state with external callback
   const handleSelectScreen = (screen: AppScreenKey) => {
@@ -115,7 +162,7 @@ export function Smartphone3DShowcase({
     },
     {
       id: "messaging" as const,
-      name: "Guest Messaging",
+      name: "Frontdesk Messaging",
       tag: "Staff Direct Line",
       icon: MessageSquare,
       summary: "Persistent real-time chat with the front desk, butler service, and concierge staff.",
@@ -140,6 +187,20 @@ export function Smartphone3DShowcase({
       tag: "Dining & Housekeeping",
       icon: Utensils,
       summary: "On-demand in-room dining, fresh linen dispatch, and airport transit logistics.",
+    },
+    {
+      id: "basket" as const,
+      name: "Basket & Feedback",
+      tag: "Orders & Stay Rating",
+      icon: ShoppingBag,
+      summary: "Manage your active in-stay order basket and share instant service feedback with management.",
+    },
+    {
+      id: "wallet" as const,
+      name: "Joclarif Wallet",
+      tag: "Mobile-Only Closed Loop",
+      icon: Wallet,
+      summary: "Capped mobile-only wallet for rental payments and gradual room savings — spendable only inside Joclarif with zero withdrawals.",
     },
     {
       id: "notifications" as const,
@@ -170,7 +231,7 @@ export function Smartphone3DShowcase({
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs px-2.5 py-0.5 rounded bg-shadow-darkest text-amber-glow border-hairline font-semibold">
-              Screen {String(currentIndex + 1).padStart(2, "0")} / 08
+              Screen {String(currentIndex + 1).padStart(2, "0")} / {String(screens.length).padStart(2, "0")}
             </span>
             <span className="text-xs uppercase tracking-widest text-champagne-200/70 font-mono">
               {currentMeta.tag}
@@ -476,7 +537,7 @@ export function Smartphone3DShowcase({
                   </div>
                 )}
 
-                {/* 4. GUEST MESSAGING SCREEN */}
+                {/* 4. FRONTDESK MESSAGING SCREEN */}
                 {currentScreen === "messaging" && (
                   <div className="space-y-3 animate-fadeIn">
                     <div className="flex items-center justify-between border-b border-champagne-200/10 pb-2">
@@ -663,7 +724,205 @@ export function Smartphone3DShowcase({
                   </div>
                 )}
 
-                {/* 8. NOTIFICATIONS SCREEN */}
+                {/* 8. BASKET & FEEDBACK SCREEN */}
+                {currentScreen === "basket" && (
+                  <div className="space-y-3 animate-fadeIn">
+                    <div className="flex items-center justify-between border-b border-champagne-200/10 pb-2">
+                      <div className="flex items-center gap-2">
+                        <ShoppingBag className="w-4 h-4 text-amber-glow" />
+                        <span className="font-serif text-sm text-ivory-warm">Stay Basket &amp; Feedback</span>
+                      </div>
+                      <span className="text-[9px] font-mono text-amber-glow bg-amber-glow/10 px-2 py-0.5 rounded border border-amber-glow/30">
+                        {basketItems.reduce((s, i) => s + i.qty, 0)} Items
+                      </span>
+                    </div>
+
+                    {/* Active Basket Items */}
+                    <div className="space-y-1.5 text-xs">
+                      {basketItems.length === 0 ? (
+                        <div className="p-3 rounded-xl bg-shadow-main/70 border-hairline text-center text-[11px] text-ivory-warm/50 font-light">
+                          Your stay basket is empty.
+                        </div>
+                      ) : (
+                        basketItems.map((item) => (
+                          <div
+                            key={item.id}
+                            className="p-2.5 rounded-xl bg-shadow-main/90 border-hairline flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-medium text-ivory-warm truncate">
+                                {item.name}
+                              </p>
+                              <p className="text-[10px] font-mono text-amber-glow">
+                                &#8358; {(item.price * item.qty).toLocaleString("en-NG")}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                onClick={() => updateBasketQty(item.id, -1)}
+                                className="w-5 h-5 rounded-md bg-shadow-darkest border border-champagne-200/20 flex items-center justify-center text-champagne-200 hover:border-amber-glow"
+                              >
+                                <Minus className="w-2.5 h-2.5" />
+                              </button>
+                              <span className="text-[10px] font-mono text-ivory-warm w-3 text-center">
+                                {item.qty}
+                              </span>
+                              <button
+                                onClick={() => updateBasketQty(item.id, 1)}
+                                className="w-5 h-5 rounded-md bg-shadow-darkest border border-champagne-200/20 flex items-center justify-center text-champagne-200 hover:border-amber-glow"
+                              >
+                                <Plus className="w-2.5 h-2.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {basketItems.length > 0 && (
+                      <div className="p-2.5 rounded-xl bg-shadow-darkest border border-champagne-200/15 space-y-2">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-ivory-warm/60">Basket Subtotal</span>
+                          <span className="font-mono text-amber-glow font-semibold">
+                            &#8358; {basketTotal.toLocaleString("en-NG")}
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => setBasketConfirmed(true)}
+                          className="w-full py-2 rounded-lg bg-gradient-to-r from-amber-glow to-amber-deep text-shadow-darkest font-semibold text-[10px] uppercase tracking-wider shadow-glow"
+                        >
+                          {basketConfirmed ? "Dispatched to Suite 401 ✓" : "Charge to Wallet / Folio"}
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Instant Stay Feedback Card */}
+                    <div className="p-3 rounded-2xl bg-shadow-main/80 border-hairline space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-amber-glow">
+                          Rate Your Experience
+                        </span>
+                        <div className="flex items-center gap-0.5">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              onClick={() => {
+                                setFeedbackRating(star);
+                                setFeedbackSent(false);
+                              }}
+                              className="p-0.5"
+                            >
+                              <Star
+                                className={`w-3.5 h-3.5 ${
+                                  star <= feedbackRating
+                                    ? "text-amber-glow fill-amber-glow"
+                                    : "text-champagne-200/25"
+                                }`}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-ivory-warm/70 font-light">
+                        &ldquo;Quiet suite, seamless airport pickup, attentive frontdesk.&rdquo;
+                      </p>
+                      <button
+                        onClick={() => setFeedbackSent(true)}
+                        className="w-full py-1.5 rounded-lg bg-shadow-darkest border border-amber-glow/30 text-amber-glow text-[10px] font-mono uppercase tracking-wider hover:bg-amber-glow/10 transition-colors"
+                      >
+                        {feedbackSent ? "Feedback Logged with GM ✓" : "Send Instant Feedback"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* 9. JOCLARIF MOBILE-ONLY ECOSYSTEM WALLET SCREEN */}
+                {currentScreen === "wallet" && (
+                  <div className="space-y-3 animate-fadeIn">
+                    <div className="flex items-center justify-between border-b border-champagne-200/10 pb-2">
+                      <div className="flex items-center gap-2">
+                        <Wallet className="w-4 h-4 text-amber-glow" />
+                        <span className="font-serif text-sm text-ivory-warm">Joclarif Wallet</span>
+                      </div>
+                      <span className="text-[9px] font-mono text-amber-glow bg-amber-glow/10 px-2 py-0.5 rounded border border-amber-glow/30 uppercase">
+                        Mobile Only
+                      </span>
+                    </div>
+
+                    {/* Wallet Balance Hero Card */}
+                    <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#4A3520] to-[#22160B] border border-amber-glow/35 space-y-2.5 shadow-subtle">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[9px] font-mono text-champagne-200/70 uppercase tracking-wider">
+                          Ecosystem Balance
+                        </span>
+                        <span className="text-[9px] font-mono text-emerald-400">
+                          Cap: &#8358;500,000
+                        </span>
+                      </div>
+                      <div className="font-serif text-2xl text-ivory-warm font-light">
+                        &#8358; {walletBalance.toLocaleString("en-NG")}
+                      </div>
+
+                      {/* Cap Progress Bar */}
+                      <div className="space-y-1">
+                        <div className="w-full h-1.5 rounded-full bg-shadow-darkest overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-amber-glow to-champagne-200 transition-all duration-300"
+                            style={{ width: `${Math.min(100, (walletBalance / WALLET_MAX_CAP) * 100)}%` }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-[9px] font-mono text-champagne-200/60">
+                          <span>{Math.round((walletBalance / WALLET_MAX_CAP) * 100)}% of max limit</span>
+                          <span>&#8358; {(WALLET_MAX_CAP - walletBalance).toLocaleString("en-NG")} room left</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Gradual Top-Up / Save-to-Book Controls */}
+                    <div className="space-y-1.5">
+                      <span className="text-[9px] font-mono uppercase tracking-wider text-amber-glow block">
+                        Add Funds Gradually (Rentals / Room Savings)
+                      </span>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {[10000, 25000, 50000].map((amt) => (
+                          <button
+                            key={amt}
+                            onClick={() => handleTopUpWallet(amt)}
+                            className="py-1.5 px-1 rounded-lg bg-shadow-main border border-amber-glow/30 text-[10px] font-mono text-amber-glow hover:bg-amber-glow hover:text-shadow-darkest transition-all"
+                          >
+                            +&#8358;{(amt / 1000).toFixed(0)}k
+                          </button>
+                        ))}
+                      </div>
+                      {walletNote && (
+                        <p className="text-[10px] font-mono text-emerald-400 pt-0.5">{walletNote}</p>
+                      )}
+                    </div>
+
+                    {/* Use Cases */}
+                    <div className="space-y-1.5 text-[10px]">
+                      <div className="p-2 rounded-xl bg-shadow-main/80 border-hairline flex items-center justify-between">
+                        <span className="text-ivory-warm/80">Rental &amp; Tenant Dues</span>
+                        <span className="font-mono text-amber-glow">Pay Direct &rarr;</span>
+                      </div>
+                      <div className="p-2 rounded-xl bg-shadow-main/80 border-hairline flex items-center justify-between">
+                        <span className="text-ivory-warm/80">Room Security Savings</span>
+                        <span className="font-mono text-amber-glow">Save Bit-by-Bit &rarr;</span>
+                      </div>
+                    </div>
+
+                    {/* Strict Closed-Loop No-Withdrawal Rule */}
+                    <div className="p-2.5 rounded-xl bg-shadow-darkest border border-champagne-200/15 flex items-start gap-2 text-[10px] text-ivory-warm/65">
+                      <Lock className="w-3.5 h-3.5 text-amber-glow shrink-0 mt-0.5" />
+                      <span className="font-light leading-snug">
+                        <strong className="text-champagne-200 font-medium">Closed-Loop Policy:</strong>{" "}
+                        Funds are redeemable solely across Joclarif stays, rentals, dining, and mobility. No cash withdrawals.
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* 10. NOTIFICATIONS SCREEN */}
                 {currentScreen === "notifications" && (
                   <div className="space-y-3 animate-fadeIn">
                     <div className="flex items-center justify-between border-b border-champagne-200/10 pb-2">
@@ -735,13 +994,22 @@ export function Smartphone3DShowcase({
                   <span className="text-[8px] font-mono">Stays</span>
                 </button>
                 <button
-                  onClick={() => handleSelectScreen("concierge")}
+                  onClick={() => handleSelectScreen("basket")}
                   className={`flex flex-col items-center gap-0.5 transition-colors ${
-                    currentScreen === "concierge" ? "text-amber-glow" : "text-champagne-200/50 hover:text-champagne-200"
+                    currentScreen === "basket" ? "text-amber-glow" : "text-champagne-200/50 hover:text-champagne-200"
                   }`}
                 >
-                  <Compass className="w-4 h-4" />
-                  <span className="text-[8px] font-mono">Concierge</span>
+                  <ShoppingBag className="w-4 h-4" />
+                  <span className="text-[8px] font-mono">Basket</span>
+                </button>
+                <button
+                  onClick={() => handleSelectScreen("wallet")}
+                  className={`flex flex-col items-center gap-0.5 transition-colors ${
+                    currentScreen === "wallet" ? "text-amber-glow" : "text-champagne-200/50 hover:text-champagne-200"
+                  }`}
+                >
+                  <Wallet className="w-4 h-4" />
+                  <span className="text-[8px] font-mono">Wallet</span>
                 </button>
                 <button
                   onClick={() => handleSelectScreen("messaging")}
@@ -750,16 +1018,7 @@ export function Smartphone3DShowcase({
                   }`}
                 >
                   <MessageSquare className="w-4 h-4" />
-                  <span className="text-[8px] font-mono">Chat</span>
-                </button>
-                <button
-                  onClick={() => handleSelectScreen("notifications")}
-                  className={`flex flex-col items-center gap-0.5 transition-colors ${
-                    currentScreen === "notifications" ? "text-amber-glow" : "text-champagne-200/50 hover:text-champagne-200"
-                  }`}
-                >
-                  <Bell className="w-4 h-4" />
-                  <span className="text-[8px] font-mono">Alerts</span>
+                  <span className="text-[8px] font-mono">Frontdesk</span>
                 </button>
               </div>
 

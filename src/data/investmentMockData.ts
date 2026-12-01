@@ -896,6 +896,17 @@ export const COMMERCIAL_STREAMS: CommercialStream[] = [
     governanceDependency: "Digital referral tracking code and partner settlement audit",
     ownershipAttribution: "Shared Commission",
   },
+  {
+    stream: "Closed-Loop Mobile Wallet",
+    proposedModel: "Capped ecosystem wallet (Rentals & Room Savings)",
+    whoPays: "App users, rental tenants & save-to-book guests",
+    valueReceived: "Gradual bit-by-bit room savings, direct rental payments, one-tap basket checkout",
+    howJoclarifEarns: "100% locked-in ecosystem spend (no withdrawals), upfront cash float, & repeat-stay retention",
+    modelType: "Hybrid",
+    thirdPartyDependency: "None",
+    governanceDependency: "Maximum wallet balance cap & strict closed-loop no-withdrawal terms",
+    ownershipAttribution: "Hotel Direct",
+  },
 ];
 
 // ============================================================================
@@ -939,6 +950,11 @@ export interface FinancialScenario {
   // Executive Services
   monthlyCorporateBookings: number; // e.g. 15
   profitPerCorporateBooking: number; // e.g. ₦85,000
+
+  // Mobile-Only Closed-Loop Wallet (Rentals & Gradual Room Savings)
+  walletActiveUsers: number;
+  walletAvgMonthlyDeposit: number;
+  walletContributionMarginPct: number;
 
   // Operating Savings Inputs
   monthlyAdminHoursRecovered: number; // e.g. 180 hours
@@ -985,6 +1001,9 @@ export const FINANCIAL_SCENARIOS: Record<string, FinancialScenario> = {
     monthlyPartnerReferrals: 100000,
     monthlyCorporateBookings: 8,
     profitPerCorporateBooking: 60000,
+    walletActiveUsers: 35,
+    walletAvgMonthlyDeposit: 35000,
+    walletContributionMarginPct: 20,
     monthlyAdminHoursRecovered: 120, // Capacity released
     staffHourlyCost: 2000,
     monthlyOvertimeReduction: 250000, // Cash
@@ -1024,6 +1043,9 @@ export const FINANCIAL_SCENARIOS: Record<string, FinancialScenario> = {
     monthlyPartnerReferrals: 250000,
     monthlyCorporateBookings: 18,
     profitPerCorporateBooking: 85000,
+    walletActiveUsers: 80,
+    walletAvgMonthlyDeposit: 55000,
+    walletContributionMarginPct: 22,
     monthlyAdminHoursRecovered: 220, // Capacity released
     staffHourlyCost: 2500,
     monthlyOvertimeReduction: 450000, // Cash
@@ -1063,6 +1085,9 @@ export const FINANCIAL_SCENARIOS: Record<string, FinancialScenario> = {
     monthlyPartnerReferrals: 500000,
     monthlyCorporateBookings: 35,
     profitPerCorporateBooking: 120000,
+    walletActiveUsers: 160,
+    walletAvgMonthlyDeposit: 80000,
+    walletContributionMarginPct: 25,
     monthlyAdminHoursRecovered: 350, // Capacity released
     staffHourlyCost: 3000,
     monthlyOvertimeReduction: 850000, // Cash
